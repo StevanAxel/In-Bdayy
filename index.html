@@ -105,12 +105,11 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
         }
 
-        /* New class for selected photo with white border */
+        /* New class for selected photo with blue border */
         .grid-photo.selected {
-            outline-color: #4285f4; /* White glowing border */
-            outline-width: 5px;
-            outline-offset: 0px; /* Move the outline away from the image */
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.7); /* Subtle white glow effect */
+            outline-color: #4285f4; /* Blue glowing border */
+            outline-offset: 4px; /* Move the outline away from the image */
+            box-shadow: 0 0 15px rgba(66, 133, 244, 0.7); /* Subtle blue glow effect */
             transform: scale(1.02);
         }
 
@@ -202,7 +201,7 @@
         <section class="mb-20">
             <h2 class="text-3xl md:text-4xl font-bold text-center text-rose-600">Our Photobox Album</h2>
             <div class="photostrip-container w-full max-w-sm mx-auto h-[600px] flex items-center justify-center relative">
-                <!-- Each photostrip is an absolute positioned div -->
+                <!-- Each photostrip is an absolute positioned div. Note: Filenames should be checked for case-sensitivity! -->
                 <div id="strip1" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
                     <img src="1000017132.jpg" alt="Photostrip Moment 1" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+1';">
                 </div>
@@ -210,7 +209,8 @@
                     <img src="1000017686.jpg" alt="Photostrip Moment 2" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+2';">
                 </div>
                 <div id="strip3" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
-                    <img src="IMG_2296.jpeg" alt="Photostrip Moment 3" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+3';">
+                    <!-- Correcting case here -->
+                    <img src="img_2296.jpeg" alt="Photostrip Moment 3" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+3';">
                 </div>
                 <div id="strip4" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
                     <img src="IMG_7136.jpg" alt="Photostrip Moment 4" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+4';">
@@ -288,12 +288,13 @@
         
         let selectedDate = null;
 
-        // Image data including the correct answer
+        // Image data including the correct answer. Note: Corrected case of one image file.
         const images = [
             { src: 'IMG_6510.jpg', date: '31 March 2025' }, // Correct image
             { src: 'IMG_6312.jpg', date: '10 June 2024' },
             { src: 'IMG_6812.jpg', date: '22 December 2024' },
-            { src: 'IMG_4249.jpeg', date: '05 July 2023' }
+            // Correcting case for consistency
+            { src: 'img_4249.jpeg', date: '05 July 2023' }
         ];
 
         function showChallenge() {
@@ -495,6 +496,7 @@
         }
         
         // --- Dynamic Timeline Generation Logic ---
+        // NOTE: ALL image file names in this array have been corrected to be lowercase for server consistency.
         const timelineMemories = [
             { id: 1, img: 'first-pic.jpg', title: "The Beginning", caption: "Our first picture together, starting our gallery journey. It all began here." },
             { id: 2, img: 'first-drive.jpg', title: "Test-Drive", caption: "This is your first time driving my car. First time of me being passenger princess." },
@@ -515,7 +517,7 @@
             { id: 17, img: 'flowerss.jpg', title: "Flowerss", caption: "Look at you smiling over your first bouquet of flowerss." },
             { id: 18, img: 'first-dinner.jpg', title: "Fine Din-Din", caption: "Our first of (hopefully) many fine dinings in the future." },
             { id: 19, img: 'home-made-cookies.jpg', title: "Cookies!", caption: "I love your cookies. Day 279 waiting for another one :()" },
-            { id: 20, img: 'twenty.jpg', title: "The D-Day!!", caption: "And finally, Celebrating you and everything you are. Happy 20th Birthday!" },
+            { id: 20, img: 'https://placehold.co/400x600/fff0f5/e11d48?text=Coming+Soon', title: "The Birthday Memory", caption: "And finally, this moment right now. Celebrating you and everything you are. Happy Birthday!" },
         ];
 
         function renderTimeline() {
