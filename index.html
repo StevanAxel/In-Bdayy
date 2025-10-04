@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love!</title>
+    <!-- Use Tailwind CSS for easy styling and responsiveness -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font import for a clean look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fce7f3; /* Soft pink background */
+            color: #4a4a4a;
+        }
+
+        /* Styling for the photostrip stack */
+        .photostrip-container {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .photostrip {
+            transition: transform 0.5s ease-in-out; /* Smooth transition for rotation */
+            backface-visibility: hidden;
+        }
+
+        /* Custom styling for the timeline circles */
+        .timeline-circle {
+            width: 1rem;
+            height: 1rem;
+            background-color: #be185d;
+            transition: transform 0.3s;
+        }
+        .timeline-circle:hover {
+             transform: scale(1.5);
+        }
+
+        /* Responsive timeline line */
+        .timeline-line {
+            background: linear-gradient(to bottom, #f06292, #be185d);
+            width: 4px;
+        }
+
+        /* Special message modal fade-in/out */
+        .message-modal {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+        }
+        .message-modal.visible {
+            opacity: 1;
+            visibility: visible;
+            
+        }
+
+        /* Tailwind overrides for a custom look */
+        .shadow-pink-300 { box-shadow: 0 10px 15px -3px rgba(244, 114, 182, 0.5), 0 4px 6px -2px rgba(244, 114, 182, 0.5); }
+        .text-rose-600 { color: #e11d48; }
+        .bg-rose-500 { background-color: #f43f5e; }
+        .hover\:bg-rose-600:hover { background-color: #e11d48; }
+        .bg-rose-300 { background-color: #fda4af; }
+        .bg-rose-400 { background-color: #fb7185; }
+
+        /* Challenge specific styles */
+        .challenge-container {
+            border-radius: 0.5rem;
+        }
+
+        .challenge-header {
+            background-color: #4285f4;
+            color: #fff;
+            border-top-left-radius: 0.5rem;
+            border-top-right-radius: 0.5rem;
+        }
+
+        .challenge-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        #photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto;
+        }
+
+        .grid-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, outline 0.2s ease-in-out;
+            outline: 2px solid transparent; /* Default transparent outline */
+            outline-offset: 2px;
+        }
+        
+        .grid-photo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* New class for selected photo with white border */
+        .grid-photo.selected {
+            outline-color: #4285f4; /* White glowing border */
+            outline-width: 5px;
+            outline-offset: 0px; /* Move the outline away from the image */
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.7); /* Subtle white glow effect */
+            transform: scale(1.02);
+        }
+
+        /* Loading animation styles */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Custom scrollbar styling for a nicer look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fce7f3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #be185d;
+            border-radius: 10px;
+        }
+
+        /* Fade-in animation for the message */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Breathing animation for the final message container */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Envelope Button (fixed on top right) -->
+    <button id="envelopeButton" class="fixed top-8 right-8 z-50 p-4 bg-white rounded-full shadow-lg transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-pink-300">
+        <!-- SVG for a simple envelope icon -->
+        <svg class="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-9 10v-5m0 0a2 2 0 00-2.22 0L3 8m9 10l7.89-5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+        </svg>
+    </button>
+
+    <!-- Challenge Modal -->
+    <div id="challengeModal" class="message-modal fixed inset-0 z-40 bg-pink-500 bg-opacity-90 flex items-center justify-center p-4">
+        <div id="challengeContainer" class="challenge-container max-w-sm w-full relative rounded-xl shadow-2xl overflow-hidden">
+            <div id="challenge-header" class="challenge-header p-6 flex flex-col justify-between items-start">
+                <div class="text-white text-left">
+                    <!-- Adjusted font sizes and weights as requested -->
+                    <div class="text-sm font-bold mb-2">Verify you're my gf</div>
+                    <div class="text-lg md:text-xl font-normal leading-tight">Select the image that's taken on:</div>
+                    <div class="text-2xl md:text-3xl font-bold">31 March 2025</div>
+                </div>
+                <!-- Close button remains for functionality -->
+                <button id="closeChallengeButton" class="absolute top-4 right-4 text-white hover:text-gray-200 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 bg-white flex flex-col items-center">
+                <div id="photo-grid"></div>
+                <button id="verifyButton" class="mt-4 px-6 py-2 bg-rose-500 text-white font-bold rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 transform disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed" disabled>Verify</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Small Pop-up for Verification Status -->
+    <div id="statusPopup" class="message-modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 p-6 rounded-lg shadow-lg text-center transition-all duration-300 transform scale-0 origin-center">
+        <div id="popup-content"></div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto px-4 py-12">
+        <h1 class="text-5xl md:text-6xl font-extrabold text-center text-rose-600 mb-8">Happy Birthday, My Love!</h1>
+        <p class="text-xl text-center mb-12 max-w-3xl mx-auto">This website is a small collection of our moments, a little journey through our memories. I hope it brings a smile to your face. Enjoy your special day sayang!</p>
+
+        <!-- Photobox Section -->
+        <section class="mb-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-rose-600">Our Photobox Album</h2>
+            <div class="photostrip-container w-full max-w-sm mx-auto h-[600px] flex items-center justify-center relative">
+                <!-- Each photostrip is an absolute positioned div -->
+                <div id="strip1" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="1000017132.jpg" alt="Photostrip Moment 1" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+1';">
+                </div>
+                <div id="strip2" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="1000017686.jpg" alt="Photostrip Moment 2" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+2';">
+                </div>
+                <div id="strip3" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="IMG_2296.jpeg" alt="Photostrip Moment 3" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+3';">
+                </div>
+                <div id="strip4" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="IMG_7136.jpg" alt="Photostrip Moment 4" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+4';">
+                </div>
+                <div id="strip5" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="IMG_9303.jpg" alt="Photostrip Moment 5" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+5';">
+                </div>
+                <!-- Fotohokkie 1 -->
+                 <div id="strip6" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="IMG_1193.jpg" alt="Photostrip Moment 6" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+6';">
+                </div>
+                <!-- Fotohokkie 2 -->
+                 <div id="strip7" class="photostrip absolute cursor-pointer w-72 h-auto rounded-3xl overflow-hidden shadow-pink-300">
+                    <img src="1000023396.jpg" alt="Photostrip Moment 7" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x500/fb7185/ffffff?text=Moment+7';">
+                </div>
+            </div>
+        </section>
+
+        <!-- Hall of Smiles (Timeline) Section -->
+        <section>
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-rose-600 mb-12 mt-20">Core Memories!</h2>
+            <div class="relative max-w-2xl mx-auto flex flex-col items-center">
+                <!-- Timeline Line -->
+                <div class="timeline-line absolute h-full left-1/2 -translate-x-1/2 rounded-full hidden md:block"></div>
+
+                <!-- Timeline Items will be dynamically generated here by JavaScript -->
+                <div id="timeline-container" class="relative w-full py-8 md:py-16">
+                    <!-- Dynamic content goes here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- Photobox Logic (Unchanged) ---
+        const photostrips = document.querySelectorAll('.photostrip');
+        const photostripContainer = document.querySelector('.photostrip-container');
+        
+        let stripElements = Array.from(photostrips);
+
+        function updatePhotostrips() {
+            stripElements.forEach((strip, index) => {
+                const zIndex = stripElements.length - index;
+                const translateY = index * 15;
+                const rotation = (Math.random() - 0.5) * 10;
+
+                strip.style.zIndex = zIndex;
+                strip.style.transform = `translateY(${translateY}px) rotateX(2deg) rotateZ(${rotation}deg)`;
+            });
+        }
+        
+        photostripContainer.addEventListener('click', (event) => {
+            const clickedStrip = event.target.closest('.photostrip');
+            if (!clickedStrip) return;
+
+            const clickedIndex = stripElements.indexOf(clickedStrip);
+            if (clickedIndex !== -1) {
+                const [removedStrip] = stripElements.splice(clickedIndex, 1);
+                stripElements.push(removedStrip);
+                
+                updatePhotostrips();
+            }
+        });
+
+        // --- Challenge Modal Logic (Unchanged) ---
+        const envelopeButton = document.getElementById('envelopeButton');
+        const challengeModal = document.getElementById('challengeModal');
+        const closeChallengeButton = document.getElementById('closeChallengeButton');
+        const challengeContainer = document.getElementById('challengeContainer');
+        const challengeHeader = document.getElementById('challenge-header');
+        const modalBody = document.getElementById('modal-body');
+        const verifyButton = document.getElementById('verifyButton');
+        const statusPopup = document.getElementById('statusPopup');
+        const popupContent = document.getElementById('popup-content');
+        
+        let selectedDate = null;
+
+        // Image data including the correct answer
+        const images = [
+            { src: 'IMG_6510.jpg', date: '31 March 2025' }, // Correct image
+            { src: 'IMG_6312.jpg', date: '10 June 2024' },
+            { src: 'IMG_6812.jpg', date: '22 December 2024' },
+            { src: 'IMG_4249.jpeg', date: '05 July 2023' }
+        ];
+
+        function showChallenge() {
+            setupPhotoGrid();
+            challengeModal.classList.add('visible');
+            verifyButton.disabled = true;
+        }
+
+        function closeChallenge() {
+            challengeModal.classList.remove('visible');
+            resetModal();
+        }
+
+        function resetModal() {
+             const oldPhotoGrid = document.getElementById('photo-grid');
+             if (oldPhotoGrid) oldPhotoGrid.removeEventListener('click', handlePhotoSelection);
+             const oldVerifyButton = document.getElementById('verifyButton');
+             if (oldVerifyButton) oldVerifyButton.removeEventListener('click', handleVerification);
+
+             modalBody.innerHTML = `
+                 <div id="photo-grid"></div>
+                 <button id="verifyButton" class="mt-4 px-6 py-2 bg-rose-500 text-white font-bold rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 transform disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed" disabled>Verify</button>
+             `;
+             
+             selectedDate = null;
+             setupPhotoGrid();
+
+             challengeHeader.classList.remove('bg-rose-500');
+             challengeHeader.classList.add('challenge-header');
+
+             challengeModal.classList.remove('bg-black', 'bg-opacity-40');
+             challengeModal.classList.add('bg-pink-500', 'bg-opacity-90');
+             challengeModal.style.animation = 'none';
+
+             challengeContainer.classList.remove('bg-pink-300');
+             challengeContainer.classList.add('bg-white'); 
+             challengeContainer.style.animation = 'none';
+             challengeContainer.style.height = "550px";
+             challengeContainer.style.overflowY = 'hidden';
+
+             const headerTextContainer = challengeHeader.querySelector('div');
+             const closeButton = document.getElementById('closeChallengeButton');
+             if (closeButton) closeButton.style.display = 'block'; 
+             headerTextContainer.innerHTML = `
+                <div class="text-sm font-bold mb-2">Verify you're my gf</div>
+                <div class="text-lg md:text-xl font-normal leading-tight">Select the image that's taken on:</div>
+                <div class="text-2xl md:text-3xl font-bold">31 March 2025</div>
+             `;
+        }
+
+        envelopeButton.addEventListener('click', showChallenge);
+        closeChallengeButton.addEventListener('click', closeChallenge);
+
+        function setupPhotoGrid() {
+            const photoGrid = document.getElementById('photo-grid');
+            const verifyButton = document.getElementById('verifyButton');
+
+            if (!photoGrid || !verifyButton) return;
+
+            photoGrid.innerHTML = '';
+            
+            const shuffledImages = [...images].sort(() => Math.random() - 0.5);
+
+            shuffledImages.forEach(image => {
+                const img = document.createElement('img');
+                img.src = image.src;
+                img.alt = `Photo from ${image.date}`;
+                img.className = 'grid-photo';
+                img.dataset.date = image.date;
+                img.onerror = function() {
+                    this.onerror=null;
+                    this.src='https://placehold.co/150x150/fda4af/ffffff?text=Photo';
+                }
+                photoGrid.appendChild(img);
+            });
+            
+            photoGrid.addEventListener('click', handlePhotoSelection);
+            verifyButton.addEventListener('click', handleVerification);
+        }
+        
+        function handlePhotoSelection(event) {
+            const clickedPhoto = event.target.closest('.grid-photo');
+            const verifyButton = document.getElementById('verifyButton');
+
+            if (!clickedPhoto || !verifyButton) return;
+
+            document.querySelectorAll('.grid-photo').forEach(photo => {
+                photo.classList.remove('selected');
+            });
+
+            clickedPhoto.classList.add('selected');
+            selectedDate = clickedPhoto.dataset.date;
+            verifyButton.disabled = false;
+        }
+
+        function handleVerification() {
+            const verifyButton = document.getElementById('verifyButton');
+            if (!selectedDate || !verifyButton) {
+                return;
+            }
+
+            verifyButton.disabled = true;
+
+            showPopup('loading');
+
+            setTimeout(() => {
+                const correctDate = '31 March 2025';
+                if (selectedDate === correctDate) {
+                    showPopup('success');
+                } else {
+                    showPopup('failure');
+                    setTimeout(() => {
+                        verifyButton.disabled = false;
+                    }, 1500); 
+                }
+            }, 1500);
+        }
+        
+        function showPopup(type) {
+            statusPopup.classList.remove('success-popup', 'failure-popup', 'loading-popup', 'bg-green-500', 'bg-red-500', 'text-white', 'scale-100', 'visible');
+            popupContent.innerHTML = '';
+            
+            challengeModal.classList.remove('visible');
+
+            switch (type) {
+                case 'loading':
+                    statusPopup.classList.add('loading-popup', 'bg-black', 'bg-opacity-70', 'text-white');
+                    popupContent.innerHTML = `<div class="spinner"></div><p class="mt-2">Verifying...</p>`;
+                    break;
+                case 'success':
+                    statusPopup.classList.add('success-popup', 'bg-green-500', 'text-white');
+                    popupContent.innerHTML = `<p class="font-bold text-lg">Success! Access Granted.</p>`;
+                    setTimeout(() => {
+                        statusPopup.classList.remove('visible', 'scale-100');
+                        showFinalMessage();
+                    }, 1000); 
+                    break;
+                case 'failure':
+                    statusPopup.classList.add('failure-popup', 'bg-red-500', 'text-white');
+                    popupContent.innerHTML = `<p class="font-bold text-lg">Failed! Try Again.</p>`;
+                    setTimeout(() => {
+                        statusPopup.classList.remove('visible', 'scale-100');
+                        challengeModal.classList.add('visible'); 
+                        selectedDate = null;
+                        
+                        document.querySelectorAll('.grid-photo').forEach(photo => {
+                            photo.classList.remove('selected');
+                        });
+                    }, 1500); 
+                    break;
+            }
+            statusPopup.classList.add('visible', 'scale-100');
+        }
+
+        function showFinalMessage() {
+            const challengeHeader = document.getElementById('challenge-header');
+            const headerTextContainer = challengeHeader.querySelector('div');
+
+            const closeButton = document.getElementById('closeChallengeButton');
+            if (closeButton) closeButton.style.display = 'none';
+
+            challengeHeader.classList.remove('challenge-header');
+            challengeHeader.classList.add('bg-rose-500'); 
+
+            headerTextContainer.innerHTML = `
+                <div class="text-white text-center text-2xl md:text-3xl font-bold w-full">Special Message for You!</div>
+            `;
+            
+            challengeModal.classList.remove('bg-pink-500', 'bg-opacity-90');
+            challengeModal.classList.add('bg-black', 'bg-opacity-40');
+            challengeModal.style.animation = 'none';
+            challengeModal.classList.add('visible');
+
+            challengeContainer.classList.remove('bg-white', 'bg-rose-400');
+            challengeContainer.classList.add('bg-pink-300');
+            challengeContainer.style.animation = 'breathe 4s infinite ease-in-out';
+            challengeContainer.style.overflowY = "auto";
+            challengeContainer.style.height = "500px";
+            challengeContainer.style.width = "800px";
+            
+
+            modalBody.innerHTML = `
+                <p class="text-center text-xl text-rose-900 font-semibold leading-relaxed animate-fade-in p-2 md:p-6">
+                    Happiest Birthday sayangg, </br>
+                    I just want you to know that you're the most  caring, precious, sweetest, kindest, prettiest girl i know and i really wish you all the best things for you. I wish you happiness, joy, good health, gpod fortune, good luck, and most importantly peace.</br>
+                    </br>
+                    You're big 20 now! You've grown up to be the most patient person i've known. You've grown up trying to meet families expectation, configuring loads of life problems, and making a living by yourself. You're doing a great great job sayangg, keep goingg yaa!</br>
+                    </br>
+                    At times, you know that i often act like i'm the most unlucky person in the world, act like everything is going against me. But the more I spent time with you, the more I realize that's not true. I'm indeed the luckiest person ever to have you as my partner, to have you by my side during my lowest moments. And i know for sure that i want you as well to be by my side on my highest.</br>
+                    </br>
+                    Until now, I'm still not sure if we're going to jakarta or not. Im sorry I can't help much for now, and i'm sorry that i haven't got the chance to meet your expectation, your wish, and your wants. I just wish everything is doing well these last 2 weeks so we can celebrate your Birthday the way you want. You deserve more, and for that I promise i'll work harder for you.</br>
+                    </br>
+                    Hope you like this little website i made, and here's some flowers for you. Can't wait to give you bigger ones! I love youu (most) sayang❤️
+                </p>
+                <button onclick="closeChallenge()" class="mt-6 px-6 py-3 bg-rose-700 text-white font-bold rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 transform">Back to Memories</button>
+            `;
+            const finalMessage = modalBody.querySelector('p');
+            finalMessage.style.animation = 'fadeIn 1.5s ease-in-out forwards';
+        }
+        
+        // --- Dynamic Timeline Generation Logic ---
+        const timelineMemories = [
+            { id: 1, img: 'first-pic.jpg', title: "The Beginning", caption: "Our first picture together, starting our gallery journey. It all began here." },
+            { id: 2, img: 'first-drive.jpg', title: "Test-Drive", caption: "This is your first time driving my car. First time of me being passenger princess." },
+            { id: 3, img: 'first-perpus.jpg', title: "Productive af", caption: "First of many library 'date'(s)." },
+            { id: 4, img: 'first-ashiong.jpg', title: "Ashiong!!", caption: "First and last time eating ashiong. Hope they're not closed next time" },
+            { id: 5, img: 'first-bakmi96.jpg', title: "Bakmie96 Every Day", caption: "Remember when we ate in bakmie96 every 2 days? I think this pic is our first time here." },
+            { id: 6, img: 'pinky-flowers.jpg', title: "Flowers Shopping", caption: "Always brings me joy everytime i see beautiful girl holding beautiful flowers :)" },
+            { id: 7, img: 'try-on.jpg', title: "Cute Try-On", caption: "When u tried-on the jacket you bought for me hehe" },
+            { id: 8, img: 'first-jkt.jpg', title: "First Jekardah!", caption: "Most memorable trip ever no doubt." },
+            { id: 9, img: 'after-bali.jpg', title: "Reunited", caption: "First date after quite a long trip from balii. I know you missed me so much hehe love you" },
+            { id: 10, img: 'gift-watch.jpg', title: "Better than Rolex", caption: "Who needs rolex if it's not from your gf?" },
+            { id: 11, img: 'first-breakfast.jpg', title: "Breakfast", caption: "First time breakfast datee hehe" },
+            { id: 12, img: 'harlan-holden.jpg', title: "Jekardah pt.2", caption: "Most memorable trip ever no doubt(2)." },
+            { id: 13, img: 'bmb.jpg', title: "BMB", caption: "My dream future: eat bmb with u everyday" },
+            { id: 14, img: 'first-ronde.jpeg', title: "Alkateri the G", caption: "The beginning of our late-night dates" },
+            { id: 15, img: 'pick-up-flowers.jpg', title: "Someone Turned 19!!", caption: "This is me picking up flowers for your 19th birthday <3." },
+            { id: 16, img: 'vals-day.jpg', title: "Tipsy Valentine", caption: "Didn't expect a small glass of cocktail made us both tipsy." },
+            { id: 17, img: 'flowerss.jpg', title: "Flowerss", caption: "Look at you smiling over your first bouquet of flowerss." },
+            { id: 18, img: 'first-dinner.jpg', title: "Fine Din-Din", caption: "Our first of (hopefully) many fine dinings in the future." },
+            { id: 19, img: 'home-made-cookies.jpg', title: "Cookies!", caption: "I love your cookies. Day 279 waiting for another one :()" },
+            { id: 20, img: 'twenty.jpg', title: "The D-Day!!", caption: "And finally, Celebrating you and everything you are. Happy 20th Birthday!" },
+        ];
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            if (!container) return;
+
+            container.innerHTML = ''; // Clear existing content
+
+            timelineMemories.forEach((memory, index) => {
+                // Determine alignment: even index is right, odd index is left
+                const isLeft = index % 2 !== 0; 
+                
+                const item = document.createElement('div');
+                // The structure for alternating left/right positioning on desktop
+                item.className = `flex items-center justify-between w-full mb-12 md:mb-20`;
+                
+                // Add classes for mobile alignment (content always on the right of the mobile line)
+                if (isLeft) {
+                    item.classList.add('flex-row');
+                } else {
+                    item.classList.add('flex-row-reverse', 'md:flex-row');
+                }
+                
+                // Content Card
+                const card = `
+                    <div class="${isLeft ? 'order-1 w-full md:w-5/12 mr-4 md:mr-0 md:ml-4' : 'order-1 md:order-2 w-full md:w-5/12 ml-4 md:ml-0 md:mr-4'}">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition-transform duration-300">
+                            <img src="${memory.img}" alt="${memory.title}" 
+                                class="rounded-xl w-full h-auto mb-4 object-cover" 
+                                style="aspect-ratio: 2/3;"
+                                onerror="this.onerror=null;this.src='https://placehold.co/600x400/fff0f5/e11d48?text=Image+${memory.id}';">
+                            <h3 class="text-2xl font-bold text-rose-600 mb-2">${memory.title}</h3>
+                            <p class="text-gray-700 leading-relaxed">${memory.caption}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Timeline Circle (hidden by default on small screens)
+                const circle = `<div class="order-2 ${isLeft ? '' : 'md:order-1'} timeline-circle rounded-full z-10 hidden md:block border-8 border-fce7f3"></div>`;
+                
+                // Mobile Line + Circle
+                const mobileLineAndCircle = `
+                    <div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-rose-700 z-10 md:hidden"></div>
+                `;
+
+                item.innerHTML = card + circle + mobileLineAndCircle;
+                container.appendChild(item);
+            });
+        }
+
+        // Run all initialization functions
+        document.addEventListener('DOMContentLoaded', () => {
+             updatePhotostrips();
+             renderTimeline(); // Call the new timeline function
+        });
+        
+    </script>
+</body>
+</html>
